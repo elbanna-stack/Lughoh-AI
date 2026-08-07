@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lughah — Kosakata AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#080b16;
+    --bg-1:#161b3a;
+    --bg-2:#341b52;
+    --blob-teal:#2dd4bf;
+    --blob-amber:#f0b429;
+    --blob-violet:#7c6ff0;
+    --glass:rgba(255,255,255,0.055);
+    --glass-strong:rgba(255,255,255,0.09);
+    --glass-border:rgba(255,255,255,0.14);
+    --glass-border-hi:rgba(255,255,255,0.28);
+    --text-hi:#f6f4ff;
+    --text-mid:#c7cbe0;
+    --text-low:#8890ac;
+    --en:#2dd4bf;
+    --en-soft:rgba(45,212,191,0.16);
+    --ar:#f0b429;
+    --ar-soft:rgba(240,180,41,0.16);
+    --danger:#f0616f;
+    --radius-lg:22px;
+    --radius-md:14px;
+    --radius-sm:9px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    font-family:'Manrope',sans-serif;
+    color:var(--text-hi);
+    background:var(--bg-0);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(45,212,191,0.16), transparent 40%),
+      radial-gradient(circle at 88% 12%, rgba(124,111,240,0.20), transparent 42%),
+      radial-gradient(circle at 50% 95%, rgba(240,180,41,0.10), transparent 45%),
+      linear-gradient(160deg, var(--bg-0) 0%, var(--bg-1) 52%, var(--bg-2) 100%);
+    background-attachment:fixed;
+    overflow-x:hidden;
+  }
+  ::selection{background:rgba(45,212,191,0.35);}
+
+  /* ---------- layout shell ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px;}
+
+  /* ---------- header / hero ---------- */
+  header.hero{padding:56px 0 34px;text-align:center;}
+  .brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px;}
+  .brand-mark{
+    width:44px;height:44px;border-radius:13px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg, var(--blob-teal), var(--blob-violet) 60%, var(--blob-amber));
+    font-family:'Amiri',serif;font-size:22px;font-weight:700;color:#0a0e1a;
+    box-shadow:0 8px 24px -8px rgba(124,111,240,0.6);
+    flex-shrink:0;
+  }
+  h1.title{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(28px,4vw,40px);
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .title em{font-style:italic;font-weight:500;color:var(--blob-teal);}
+  p.subtitle{
+    color:var(--text-mid);
+    font-size:15px;
+    max-width:480px;
+    margin:0 auto;
+    line-height:1.5;
+  }
+
+  /* ---------- mode toggle ---------- */
+  .mode-row{display:flex;justify-content:center;margin:28px 0 20px;}
+  .mode-toggle{
+    position:relative;
+    display:inline-flex;
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    border-radius:999px;
+    padding:4px;
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+  }
+  .mode-toggle button{
+    position:relative;z-index:2;
+    border:none;background:transparent;
+    color:var(--text-mid);
+    font-family:'Manrope',sans-serif;
+    font-weight:700;font-size:13.5px;
+    padding:10px 20px;border-radius:999px;
+    cursor:pointer;
+    display:flex;align-items:center;gap:7px;
+    transition:color .3s var(--ease);
+    white-space:nowrap;
+  }
+  .mode-toggle button.active{color:#0a0e1a;}
+  .mode-toggle .slider{
+    position:absolute;top:4px;bottom:4px;left:4px;
+    width:calc(50% - 4px);
+    border-radius:999px;
+    background:linear-gradient(120deg, var(--en), #5eead4);
+    transition:transform .38s var(--ease), background .38s var(--ease);
+    z-index:1;
+  }
+  .mode-toggle.ar .slider{
+    transform:translateX(100%);
+    background:linear-gradient(120deg, var(--ar), #ffd873);
+  }
+
+  /* ---------- input row ---------- */
+  .input-card{
+    max-width:620px;margin:0 auto;
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius-lg);
+    padding:10px;
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    display:flex;gap:8px;
+    box-shadow:0 20px 50px -25px rgba(0,0,0,0.6);
+  }
+  .input-card input{
+    flex:1;min-width:0;
+    background:transparent;border:none;outline:none;
+    color:var(--text-hi);
+    font-family:'Fraunces',serif;
+    font-size:19px;
+    padding:12px 14px;
+  }
+  .input-card input::placeholder{color:var(--text-low);font-style:italic;}
+  .input-card input[dir="rtl"]{font-family:'Amiri',serif;text-align:right;font-size:21px;}
+  .analyze-btn{
+    flex-shrink:0;
+    border:none;cursor:pointer;
+    border-radius:var(--radius-md);
+    padding:0 22px;
+    font-family:'Manrope',sans-serif;
+    font-weight:800;font-size:14px;
+    color:#0a0e1a;
+    background:linear-gradient(120deg, var(--en), var(--blob-violet));
+    display:flex;align-items:center;gap:8px;
+    transition:transform .2s var(--ease), box-shadow .2s var(--ease), background .3s var(--ease);
+  }
+  .mode-toggle.ar ~ .input-card .analyze-btn,
+  .input-card.ar-active .analyze-btn{
+    background:linear-gradient(120deg, var(--ar), var(--blob-violet));
+  }
+  .analyze-btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px -10px rgba(124,111,240,0.65);}
+  .analyze-btn:active{transform:translateY(0);}
+  .analyze-btn:disabled{opacity:.6;cursor:default;transform:none;box-shadow:none;}
+  .spinner{
+    width:14px;height:14px;border-radius:50%;
+    border:2px solid rgba(10,14,26,0.35);
+    border-top-color:#0a0e1a;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .hint-row{
+    max-width:620px;margin:10px auto 0;
+    display:flex;justify-content:space-between;
+    font-size:12px;color:var(--text-low);
+    padding:0 6px;
+  }
+
+  /* ---------- toast ---------- */
+  #toast-zone{
+    position:fixed;top:20px;left:50%;transform:translateX(-50%);
+    z-index:1000;display:flex;flex-direction:column;gap:8px;
+    align-items:center;width:min(92vw,480px);
+  }
+  .toast{
+    background:rgba(20,16,36,0.92);
+    border:1px solid var(--glass-border-hi);
+    color:var(--text-hi);
+    padding:13px 18px;border-radius:var(--radius-md);
+    font-size:13.5px;line-height:1.4;
+    box-shadow:0 20px 40px -16px rgba(0,0,0,0.7);
+    backdrop-filter:blur(14px);
+    animation:toast-in .35s var(--ease);
+    display:flex;align-items:flex-start;gap:10px;
+  }
+  .toast.warn{border-color:rgba(240,180,41,0.5);}
+  .toast.danger{border-color:rgba(240,97,111,0.5);}
+  .toast .dot{width:7px;height:7px;border-radius:50%;background:var(--blob-amber);margin-top:5px;flex-shrink:0;}
+  .toast.danger .dot{background:var(--danger);}
+  @keyframes toast-in{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:none;}}
+  .toast.out{animation:toast-out .3s var(--ease) forwards;}
+  @keyframes toast-out{to{opacity:0;transform:translateY(-8px);}}
+
+  /* ---------- filter / stats ---------- */
+  .bar{
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:14px;
+    margin:44px 0 22px;
+  }
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;}
+  .tabs button{
+    border:1px solid var(--glass-border);
+    background:var(--glass);
+    color:var(--text-mid);
+    font-family:'Manrope',sans-serif;font-weight:600;font-size:13px;
+    padding:8px 15px;border-radius:999px;cursor:pointer;
+    transition:all .25s var(--ease);
+  }
+  .tabs button:hover{border-color:var(--glass-border-hi);color:var(--text-hi);}
+  .tabs button.active{
+    background:var(--glass-strong);
+    border-color:var(--glass-border-hi);
+    color:var(--text-hi);
+  }
+  .stats{font-size:12.5px;color:var(--text-low);}
+  .stats b{color:var(--text-hi);}
+
+  /* ---------- grid ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));
+    gap:18px;
+  }
+
+  /* ---------- card ---------- */
+  .card{
+    position:relative;
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius-lg);
+    padding:22px 22px 18px;
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    box-shadow:0 24px 48px -30px rgba(0,0,0,0.65);
+    animation:card-in .5s var(--ease) both;
+    transition:transform .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .card:hover{
+    transform:translateY(-4px);
+    border-color:var(--glass-border-hi);
+    box-shadow:0 30px 60px -28px rgba(0,0,0,0.75);
+  }
+  @keyframes card-in{from{opacity:0;transform:translateY(14px) scale(.98);}to{opacity:1;transform:none;}}
+  .card::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;
+    padding:1px;pointer-events:none;
+    background:linear-gradient(140deg, rgba(255,255,255,0.22), transparent 40%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+  }
+
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px;}
+  .lang-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11px;font-weight:800;letter-spacing:.03em;
+    padding:5px 10px;border-radius:999px;
+  }
+  .lang-badge.en{background:var(--en-soft);color:var(--en);}
+  .lang-badge.ar{background:var(--ar-soft);color:var(--ar);}
+  .card-actions{display:flex;gap:4px;}
+  .icon-btn{
+    width:30px;height:30px;border-radius:9px;
+    border:1px solid transparent;background:transparent;
+    color:var(--text-low);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .2s var(--ease);
+  }
+  .icon-btn:hover{background:var(--glass-strong);color:var(--text-hi);border-color:var(--glass-border);}
+  .icon-btn.fav.active{color:var(--ar);}
+  .icon-btn.danger:hover{color:var(--danger);}
+  .icon-btn svg{width:15px;height:15px;}
+
+  .word-block{margin-bottom:14px;}
+  .word{
+    font-family:'Fraunces',serif;
+    font-weight:600;font-size:26px;
+    line-height:1.2;
+    color:var(--text-hi);
+  }
+  .card.lang-ar .word{
+    font-family:'Amiri',serif;
+    direction:rtl;text-align:right;
+    font-size:30px;font-weight:700;
+    color:var(--ar);
+  }
+  .card.lang-en .word{font-style:italic;color:var(--en);}
+  .meaning{
+    color:var(--text-mid);font-size:14.5px;font-weight:600;
+    margin-top:4px;
+  }
+  .card.lang-ar .meaning{direction:rtl;text-align:right;}
+
+  .divider{height:1px;background:linear-gradient(90deg, var(--glass-border), transparent);margin:14px 0;}
+
+  .sentences{display:flex;flex-direction:column;gap:10px;}
+  .sent{font-size:13px;line-height:1.55;}
+  .sent .orig{color:var(--text-hi);font-weight:500;}
+  .card.lang-ar .sent .orig{font-family:'Noto Naskh Arabic',serif;direction:rtl;text-align:right;display:block;font-size:15px;}
+  .sent .trans{color:var(--text-low);font-style:italic;}
+  .card.lang-ar .sent .trans{direction:rtl;text-align:right;display:block;}
+  .sent .num{color:var(--text-low);font-weight:800;margin-right:5px;}
+
+  /* ---------- empty state ---------- */
+  .empty{
+    grid-column:1/-1;
+    text-align:center;padding:70px 20px;
+    color:var(--text-low);
+  }
+  .empty .glyph{
+    font-family:'Amiri',serif;font-size:44px;color:var(--text-low);
+    margin-bottom:14px;opacity:.6;
+  }
+  .empty p{margin:0;font-size:14px;max-width:340px;margin:0 auto;line-height:1.6;}
+
+  /* ---------- modal ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(5,6,14,0.72);
+    backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;
+    z-index:900;padding:20px;
+    animation:fade-in .25s var(--ease);
+  }
+  @keyframes fade-in{from{opacity:0;}to{opacity:1;}}
+  .modal{
+    width:100%;max-width:520px;max-height:86vh;overflow-y:auto;
+    background:rgba(24,20,42,0.92);
+    border:1px solid var(--glass-border-hi);
+    border-radius:var(--radius-lg);
+    padding:26px;
+    animation:modal-in .3s var(--ease);
+  }
+  @keyframes modal-in{from{opacity:0;transform:translateY(16px) scale(.97);}to{opacity:1;transform:none;}}
+  .modal h3{font-family:'Fraunces',serif;font-weight:600;font-size:21px;margin:0 0 4px;}
+  .modal .modal-sub{color:var(--text-low);font-size:13px;margin-bottom:18px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:11.5px;font-weight:800;color:var(--text-low);letter-spacing:.03em;margin-bottom:6px;text-transform:uppercase;}
+  .field input, .field textarea{
+    width:100%;background:rgba(255,255,255,0.05);
+    border:1px solid var(--glass-border);border-radius:var(--radius-sm);
+    color:var(--text-hi);font-family:'Manrope',sans-serif;font-size:14px;
+    padding:10px 12px;outline:none;resize:vertical;
+    transition:border-color .2s;
+  }
+  .field input:focus, .field textarea:focus{border-color:var(--en);}
+  .sent-edit{border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px;margin-bottom:10px;}
+  .sent-edit .label-mini{font-size:11px;font-weight:800;color:var(--text-low);margin-bottom:8px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+  .btn{
+    border:none;cursor:pointer;border-radius:var(--radius-sm);
+    padding:10px 18px;font-family:'Manrope',sans-serif;font-weight:700;font-size:13.5px;
+    transition:transform .2s var(--ease), opacity .2s var(--ease);
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn.ghost{background:transparent;border:1px solid var(--glass-border);color:var(--text-mid);}
+  .btn.primary{background:linear-gradient(120deg, var(--en), var(--blob-violet));color:#0a0e1a;}
+  .btn.danger{background:var(--danger);color:#1a0507;}
+
+  footer{text-align:center;color:var(--text-low);font-size:12px;padding:40px 0 10px;}
+
+  @media (max-width:560px){
+    .input-card{flex-direction:column;}
+    .analyze-btn{padding:12px;justify-content:center;}
+    .bar{flex-direction:column;align-items:flex-start;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="toast-zone"></div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="brand">
+      <div class="brand-mark">ل</div>
+      <h1 class="title">Lughah <em>— Kosakata AI</em></h1>
+    </div>
+    <p class="subtitle">Tempel kata baru yang kamu temukan, biar AI yang membuatkan arti dan contoh kalimatnya.</p>
+
+    <div class="mode-row">
+      <div class="mode-toggle" id="modeToggle">
+        <div class="slider"></div>
+        <button type="button" data-mode="en" class="active">🇬🇧 English → ID</button>
+        <button type="button" data-mode="ar">🇸🇦 Arabic → ID</button>
+      </div>
+    </div>
+
+    <div class="input-card" id="inputCard">
+      <input type="text" id="wordInput" placeholder="journey" autocomplete="off" spellcheck="false">
+      <button class="analyze-btn" id="analyzeBtn">
+        <span id="analyzeLabel">✨ Analisis</span>
+      </button>
+    </div>
+    <div class="hint-row">
+      <span id="modeHint">Mode: English → Indonesia</span>
+      <span>Tekan Enter untuk menganalisis</span>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" id="filterTabs">
+      <button data-filter="all" class="active">Semua</button>
+      <button data-filter="favorite">★ Favorit</button>
+      <button data-filter="en">English</button>
+      <button data-filter="ar">Arabic</button>
+    </div>
+    <div class="stats" id="statsLine"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>Tersimpan otomatis di perangkatmu · Lughah</footer>
+</div>
+
+<script>
+/* ============================================================
+   STATE + STORAGE
+============================================================ */
+const STORAGE_KEY = 'lughah_vocab_v1';
+let vocab = loadVocab();
+let currentMode = 'en';        // 'en' | 'ar'
+let currentFilter = 'all';     // 'all' | 'favorite' | 'en' | 'ar'
+let editingId = null;
+
+function loadVocab(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+function saveVocab(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(vocab));
+}
+function uid(){
+  return (crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+}
+
+/* ============================================================
+   AI / DATA INTEGRATION POINT
+   ------------------------------------------------------------
+   generateVocabulary(word, language) is the single seam between
+   the UI and the data source. It currently uses two free, no-key
+   public APIs:
+     - Free Dictionary API  (english definitions + examples)
+       https://dictionaryapi.dev
+     - MyMemory Translated  (en/ar -> id translation)
+       https://mymemory.translated.net
+
+   Expected success return shape:
+   {
+     ok: true,
+     meaning: string,
+     harakat: string | null,        // Arabic only
+     sentences: [
+       { original: string, translation: string }, ... (0-3 items)
+     ]
+   }
+
+   Expected failure shape:
+   { ok: false, message: string }
+============================================================ */
+async function generateVocabulary(word, language){
+  try{
+    return language === 'ar' ? await generateArabic(word) : await generateEnglish(word);
+  }catch(err){
+    console.error(err);
+    return { ok: false, message: 'Terjadi kesalahan tak terduga. Coba lagi.' };
+  }
+}
+
+// --- Free translation helper (no key, MyMemory) ---
+async function translateText(text, source, target){
+  if (!text) return null;
+  try{
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${source}|${target}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const translated = data && data.responseData && data.responseData.translatedText;
+    if (!translated || /MYMEMORY WARNING/i.test(translated)) return null;
+    return translated;
+  }catch(e){
+    return null;
+  }
+}
+
+// --- English word -> meaning + examples (Free Dictionary API), then translate to ID ---
+async function generateEnglish(word){
+  let res;
+  try{
+    res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+  }catch(e){
+    return { ok: false, message: 'Gagal terhubung ke internet. Periksa koneksimu dan coba lagi.' };
+  }
+
+  if (res.status === 404){
+    return { ok: false, message: `Kata "${word}" tidak ditemukan di kamus.` };
+  }
+  if (!res.ok){
+    return { ok: false, message: 'Layanan kamus sedang bermasalah. Coba lagi nanti.' };
+  }
+
+  let data;
+  try{ data = await res.json(); }
+  catch(e){ return { ok: false, message: 'Respons kamus tidak valid.' }; }
+
+  const entry = Array.isArray(data) ? data[0] : null;
+  if (!entry){
+    return { ok: false, message: `Kata "${word}" tidak ditemukan di kamus.` };
+  }
+
+  let definitionText = '';
+  const exampleSentences = [];
+  for (const meaning of entry.meanings || []){
+    for (const def of meaning.definitions || []){
+      if (!definitionText) definitionText = def.definition;
+      if (def.example && exampleSentences.length < 3) exampleSentences.push(def.example);
+    }
+  }
+
+  if (!definitionText){
+    return { ok: false, message: `Definisi untuk "${word}" tidak ditemukan.` };
+  }
+
+  const meaningId = await translateText(definitionText, 'en', 'id');
+
+  const sentences = [];
+  for (const sent of exampleSentences){
+    const trans = await translateText(sent, 'en', 'id');
+    sentences.push({ original: sent, translation: trans || '(terjemahan tidak tersedia)' });
+  }
+
+  return {
+    ok: true,
+    meaning: meaningId || definitionText,
+    harakat: null,
+    sentences
+  };
+}
+
+// --- Arabic word -> Indonesian meaning via translation, English fallback if unavailable ---
+async function generateArabic(word){
+  let meaning = null;
+  try{
+    meaning = await translateText(word, 'ar', 'id');
+  }catch(e){ meaning = null; }
+
+  let usedEnglishFallback = false;
+  if (!meaning || meaning.trim().toLowerCase() === word.trim().toLowerCase()){
+    const meaningEn = await translateText(word, 'ar', 'en');
+    if (meaningEn){
+      meaning = meaningEn;
+      usedEnglishFallback = true;
+    }
+  }
+
+  if (!meaning){
+    return { ok: false, message: `Tidak dapat menemukan arti untuk "${word}". Coba lagi nanti.` };
+  }
+
+  // No reliable free, key-free API provides Arabic example sentences or harakat,
+  // so those are left empty/null — the UI already shows a graceful fallback for both.
+  return {
+    ok: true,
+    meaning: usedEnglishFallback ? `${meaning} (EN)` : meaning,
+    harakat: null,
+    sentences: []
+  };
+}
+
+/* ============================================================
+   TOASTS
+============================================================ */
+function toast(message, kind = 'info'){
+  const zone = document.getElementById('toast-zone');
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind !== 'info' ? ' ' + kind : '');
+  el.innerHTML = `<span class="dot"></span><span>${escapeHtml(message)}</span>`;
+  zone.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 300);
+  }, 3800);
+}
+
+/* ============================================================
+   MODE TOGGLE
+============================================================ */
+const modeToggle = document.getElementById('modeToggle');
+const wordInput = document.getElementById('wordInput');
+const modeHint = document.getElementById('modeHint');
+const inputCard = document.getElementById('inputCard');
+
+modeToggle.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-mode]');
+  if (!btn) return;
+  setMode(btn.dataset.mode);
+});
+
+function setMode(mode){
+  currentMode = mode;
+  modeToggle.classList.toggle('ar', mode === 'ar');
+  inputCard.classList.toggle('ar-active', mode === 'ar');
+  [...modeToggle.querySelectorAll('button')].forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  if (mode === 'ar'){
+    wordInput.placeholder = 'سافر';
+    wordInput.setAttribute('dir','rtl');
+    modeHint.textContent = 'Mode: Arabic → Indonesia';
+  } else {
+    wordInput.placeholder = 'journey';
+    wordInput.setAttribute('dir','ltr');
+    modeHint.textContent = 'Mode: English → Indonesia';
+  }
+}
+
+// auto-detect Arabic script as the user types
+wordInput.addEventListener('input', () => {
+  const hasArabic = /[\u0600-\u06FF]/.test(wordInput.value);
+  if (hasArabic && currentMode !== 'ar') setMode('ar');
+});
+wordInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') handleAnalyze();
+});
+
+/* ============================================================
+   ANALYZE FLOW
+============================================================ */
+const analyzeBtn = document.getElementById('analyzeBtn');
+const analyzeLabel = document.getElementById('analyzeLabel');
+
+analyzeBtn.addEventListener('click', handleAnalyze);
+
+async function handleAnalyze(){
+  const word = wordInput.value.trim();
+  if (!word){
+    toast('Masukkan sebuah kata terlebih dahulu.', 'warn');
+    return;
+  }
+
+  const duplicate = vocab.find(v => v.language === currentMode && v.word.trim().toLowerCase() === word.toLowerCase());
+  if (duplicate){
+    toast('Kata ini sudah ada di kosakatamu.', 'warn');
+    highlightCard(duplicate.id);
+    return;
+  }
+
+  setLoading(true);
+  const result = await generateVocabulary(word, currentMode);
+  setLoading(false);
+
+  if (!result.ok){
+    toast(result.message, 'warn');
+    return;
+  }
+
+  const entry = {
+    id: uid(),
+    word,
+    language: currentMode,
+    meaning: result.meaning,
+    harakat: currentMode === 'ar' ? (result.harakat || null) : null,
+    sentences: result.sentences,
+    favorite: false,
+    createdAt: Date.now()
+  };
+  vocab.unshift(entry);
+  saveVocab();
+  wordInput.value = '';
+  render();
+  toast('Kosakata berhasil ditambahkan.');
+}
+
+function setLoading(isLoading){
+  analyzeBtn.disabled = isLoading;
+  analyzeLabel.innerHTML = isLoading ? '<span class="spinner"></span> Menganalisis…' : '✨ Analisis';
+}
+
+/* ============================================================
+   FILTER TABS
+============================================================ */
+document.getElementById('filterTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-filter]');
+  if (!btn) return;
+  currentFilter = btn.dataset.filter;
+  [...document.querySelectorAll('#filterTabs button')].forEach(b => b.classList.toggle('active', b === btn));
+  render();
+});
+
+/* ============================================================
+   RENDER
+============================================================ */
+function render(){
+  const grid = document.getElementById('grid');
+  let list = [...vocab];
+
+  if (currentFilter === 'favorite') list = list.filter(v => v.favorite);
+  else if (currentFilter === 'en' || currentFilter === 'ar') list = list.filter(v => v.language === currentFilter);
+
+  document.getElementById('statsLine').innerHTML =
+    `<b>${vocab.length}</b> kata &nbsp;·&nbsp; <b>${vocab.filter(v=>v.favorite).length}</b> favorit`;
+
+  if (list.length === 0){
+    grid.innerHTML = `
+      <div class="empty">
+        <div class="glyph">ل / A</div>
+        <p>${vocab.length === 0
+          ? 'Kosakata pertamamu menanti. Tempel sebuah kata di kolom atas untuk memulai.'
+          : 'Tidak ada kata yang cocok dengan filter ini.'}</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(cardHtml).join('');
+}
+
+function cardHtml(v){
+  const badge = v.language === 'en'
+    ? `<span class="lang-badge en">EN → ID</span>`
+    : `<span class="lang-badge ar">AR → ID</span>`;
+
+  const wordDisplay = v.language === 'ar' && v.harakat ? v.harakat : v.word;
+
+  const sentences = (v.sentences && v.sentences.length)
+    ? v.sentences.map((s, i) => `
+        <div class="sent">
+          <div class="orig"><span class="num">${i+1}.</span>${escapeHtml(s.original)}</div>
+          <div class="trans">${escapeHtml(s.translation)}</div>
+        </div>
+      `).join('')
+    : `<div class="sent"><div class="trans" style="font-style:normal;">No example sentence available.</div></div>`;
+
+  return `
+    <div class="card lang-${v.language}" id="card-${v.id}" data-id="${v.id}">
+      <div class="card-top">
+        ${badge}
+        <div class="card-actions">
+          <button class="icon-btn fav ${v.favorite ? 'active' : ''}" data-action="fav" title="Favorit" aria-label="Tandai favorit">
+            <svg viewBox="0 0 24 24" fill="${v.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+          </button>
+          <button class="icon-btn" data-action="edit" title="Edit" aria-label="Edit kata">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+          </button>
+          <button class="icon-btn danger" data-action="delete" title="Hapus" aria-label="Hapus kata">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="word-block">
+        <div class="word">${escapeHtml(wordDisplay)}</div>
+        <div class="meaning">${escapeHtml(v.meaning)}</div>
+      </div>
+      <div class="divider"></div>
+      <div class="sentences">${sentences}</div>
+    </div>
+  `;
+}
+
+function highlightCard(id){
+  const el = document.getElementById('card-' + id);
+  if (!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  el.style.transition = 'box-shadow .3s ease';
+  el.style.boxShadow = '0 0 0 2px var(--en)';
+  setTimeout(() => el.style.boxShadow = '', 1200);
+}
+
+/* ============================================================
+   CARD ACTIONS (favorite / edit / delete)
+============================================================ */
+document.getElementById('grid').addEventListener('click', (e) => {
+  const actionBtn = e.target.closest('button[data-action]');
+  if (!actionBtn) return;
+  const card = e.target.closest('.card');
+  const id = card.dataset.id;
+  const action = actionBtn.dataset.action;
+
+  if (action === 'fav') toggleFavorite(id);
+  if (action === 'edit') openEditModal(id);
+  if (action === 'delete') openDeleteConfirm(id);
+});
+
+function toggleFavorite(id){
+  const item = vocab.find(v => v.id === id);
+  if (!item) return;
+  item.favorite = !item.favorite;
+  saveVocab();
+  render();
+}
+
+/* ---------- edit modal ---------- */
+function openEditModal(id){
+  const item = vocab.find(v => v.id === id);
+  if (!item) return;
+  editingId = id;
+
+  const harakatField = item.language === 'ar' ? `
+    <div class="field">
+      <label>Harakat</label>
+      <input type="text" id="editHarakat" dir="rtl" style="font-family:'Amiri',serif;font-size:18px;" value="${escapeAttr(item.harakat || '')}">
+    </div>` : '';
+
+  const sentencesFields = (item.sentences || []).map((s, i) => `
+    <div class="sent-edit">
+      <div class="label-mini">Kalimat ${i+1}</div>
+      <div class="field" style="margin-bottom:8px;">
+        <textarea rows="2" data-sent-orig="${i}" ${item.language==='ar' ? 'dir="rtl" style="font-family:\'Noto Naskh Arabic\',serif;"' : ''}>${escapeHtml(s.original)}</textarea>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <textarea rows="2" data-sent-trans="${i}">${escapeHtml(s.translation)}</textarea>
+      </div>
+    </div>
+  `).join('');
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.id = 'editOverlay';
+  overlay.innerHTML = `
+    <div class="modal">
+      <h3>Edit Kosakata</h3>
+      <div class="modal-sub">${item.language === 'ar' ? 'Arabic → Indonesia' : 'English → Indonesia'}</div>
+
+      <div class="field">
+        <label>Kata</label>
+        <input type="text" id="editWord" value="${escapeAttr(item.word)}" ${item.language==='ar' ? 'dir="rtl" style="font-family:\'Amiri\',serif;font-size:19px;"' : ''}>
+      </div>
+      ${harakatField}
+      <div class="field">
+        <label>Arti (Indonesia)</label>
+        <input type="text" id="editMeaning" value="${escapeAttr(item.meaning)}">
+      </div>
+
+      <div class="label-mini" style="margin:16px 0 10px;">Contoh Kalimat</div>
+      ${sentencesFields}
+
+      <div class="modal-actions">
+        <button class="btn ghost" id="editCancel">Batal</button>
+        <button class="btn primary" id="editSave">Simpan Perubahan</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+  document.getElementById('editCancel').addEventListener('click', closeModal);
+  document.getElementById('editSave').addEventListener('click', saveEdit);
+}
+
+function saveEdit(){
+  const item = vocab.find(v => v.id === editingId);
+  if (!item) return;
+
+  item.word = document.getElementById('editWord').value.trim() || item.word;
+  item.meaning = document.getElementById('editMeaning').value.trim();
+  const harakatEl = document.getElementById('editHarakat');
+  if (harakatEl) item.harakat = harakatEl.value.trim() || null;
+
+  document.querySelectorAll('[data-sent-orig]').forEach(el => {
+    const i = +el.dataset.sentOrig;
+    if (item.sentences[i]) item.sentences[i].original = el.value.trim();
+  });
+  document.querySelectorAll('[data-sent-trans]').forEach(el => {
+    const i = +el.dataset.sentTrans;
+    if (item.sentences[i]) item.sentences[i].translation = el.value.trim();
+  });
+
+  saveVocab();
+  closeModal();
+  render();
+  toast('Perubahan disimpan.');
+}
+
+/* ---------- delete confirm ---------- */
+function openDeleteConfirm(id){
+  const item = vocab.find(v => v.id === id);
+  if (!item) return;
+  editingId = id;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.id = 'deleteOverlay';
+  overlay.innerHTML = `
+    <div class="modal" style="max-width:400px;">
+      <h3>Hapus "${escapeHtml(item.word)}"?</h3>
+      <div class="modal-sub">Tindakan ini tidak bisa dibatalkan.</div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="deleteCancel">Batal</button>
+        <button class="btn danger" id="deleteConfirm">Hapus</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+  document.getElementById('deleteCancel').addEventListener('click', closeModal);
+  document.getElementById('deleteConfirm').addEventListener('click', () => {
+    vocab = vocab.filter(v => v.id !== editingId);
+    saveVocab();
+    closeModal();
+    render();
+    toast('Kosakata dihapus.');
+  });
+}
+
+function closeModal(){
+  document.getElementById('editOverlay')?.remove();
+  document.getElementById('deleteOverlay')?.remove();
+  editingId = null;
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+/* ============================================================
+   UTILS
+============================================================ */
+function escapeHtml(str){
+  return String(str ?? '').replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+  }[m]));
+}
+function escapeAttr(str){ return escapeHtml(str); }
+
+/* ============================================================
+   INIT
+============================================================ */
+setMode('en');
+render();
+</script>
+</body>
+</html>
